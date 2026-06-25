@@ -1,0 +1,32 @@
+PROMPT TEMPLATE USED FOR AI WORKLOAD SUMMARY
+=============================================
+
+You are a productivity assistant. Analyze the following task list and return a JSON object.
+
+Task List:
+{{TASK_LIST_JSON}}
+
+Return ONLY a valid JSON object with exactly these four keys and no other text, explanation, or markdown:
+{
+  "overall_status": "One sentence describing the user's current workload health",
+  "urgent_tasks": ["array", "of", "task titles", "to focus on immediately"],
+  "productivity_tip": "One concrete, actionable suggestion based on the current task distribution",
+  "risk_flag": "One sentence flagging overdue or high priority tasks needing attention, or exactly the string: No critical risks identified"
+}
+
+---
+
+PROMPT DESIGN EXPLANATION
+==========================
+
+The prompt begins by assigning the model a clear role ("productivity assistant") so it focuses on task
+analysis rather than general advice. The instruction "Return ONLY a valid JSON object... no other text,
+explanation, or markdown" is placed prominently at the end, immediately before the expected output
+structure, because models are more likely to follow an instruction that appears right before the response
+they need to generate. Defining each key with a short description prevents the model from misinterpreting
+what should go in fields like risk_flag — for example, specifying the exact fallback string "No critical
+risks identified" removes ambiguity and makes the output predictable. Setting a low temperature (0.3) on
+the API call reinforces consistency, reducing the chance the model adds creative preamble. Before wiring
+this into the codebase, the prompt was tested in Google AI Studio's playground and the raw output was
+verified to pass JSON.parse() without any cleanup, which confirmed the instruction reliably suppresses
+markdown fences and prose wrapping.
